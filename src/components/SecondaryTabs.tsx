@@ -1,50 +1,59 @@
-import React from 'react'
-import {styled} from 'linaria/react'
-import {createComponent, useStore} from 'effector-react'
 import {createApi, createStore} from 'effector'
-import {TabHeaderList} from '../tabs/styled'
-import Sizer from './Sizer'
-import {theme} from '~/features/logs/lib/console/theme'
+import {createComponent, useStore} from 'effector-react'
+import {styled} from 'linaria/react'
+import React from 'react'
+
 // TODO: remove exact dependency on feature, use requirements in the future
 import {
+  LogsPanel as LogsView,
   logsClear as clearConsole,
   $logs as logs,
-  LogsPanel as LogsView,
 } from '~/features/logs'
-import {$autoScrollLog} from '../settings/state'
-import {IconButton} from './IconButton'
-import {DesktopScreens, SmallScreens} from '../tabs/view'
-import {Outline} from './Outline'
-import {tab as $mainTab} from '../tabs/domain'
+import {theme} from '~/features/logs/lib/console/theme'
 
-const tab = createStore('console')
-const api = createApi(tab, {
+import {$autoScrollLog} from '../settings/state'
+import {tab as $mainTab} from '../tabs/domain'
+import {TabHeaderList} from '../tabs/styled'
+import {DesktopScreens, SmallScreens} from '../tabs/view'
+import {IconButton} from './IconButton'
+import {Outline} from './Outline'
+import Sizer from './Sizer'
+
+export const $secondaryTab = createStore<'console' | 'outline'>('console')
+const api = createApi($secondaryTab, {
   showConsole: () => 'console',
   showOutline: () => 'outline',
 })
 
 const Tab = styled.li`
+  display: flex;
+  align-items: center;
+  height: 100%;
   border-right: 1px solid #ddd;
   cursor: pointer;
   font-size: 14px;
   font-weight: bold;
   padding: 7px 15px;
   margin: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   background-color: ${({isActive}) => (isActive ? 'white' : 'inherit')};
   border-bottom: ${({isActive}) =>
     isActive ? '3px solid #e95801' : '3px solid transparent'};
 `
 
 const ToolbarView = createComponent(
-  {logs, tab, autoScrollLog: $autoScrollLog, $mainTab},
-  ({}, {$mainTab, logs, tab, autoScrollLog}) => (
+  {logs, tab: $secondaryTab, autoScrollLog: $autoScrollLog, $mainTab},
+  ({}, {$mainTab, logs, tab}) => (
     <TabHeaderList justify="space-between" style={{border: 'none'}}>
-      <div style={{display: 'flex'}}>
+      <div style={{display: 'flex', height: '100%'}}>
         <Tab
-          onMouseDown={e => {
+          data-sizer-no-drag="true"
+          onClick={() => {
             api.showConsole()
           }}
-          isActive={tab === 'console' || $mainTab !== 'editor'}>
+          isActive={tab === 'console' || $mainTab !== 'editor'}
+        >
           Console{' '}
           {logs.length > 0 && (
             <span style={{marginLeft: 10, color: '#999'}}>({logs.length})</span>
@@ -52,17 +61,24 @@ const ToolbarView = createComponent(
         </Tab>
         <SmallScreens>
           {$mainTab === 'editor' && (
-            <Tab onMouseDown={api.showOutline} isActive={tab === 'outline'}>
+            <Tab
+              data-sizer-no-drag="true"
+              onClick={() => {
+                api.showOutline()
+              }}
+              isActive={tab === 'outline'}
+            >
               Outline
             </Tab>
           )}
         </SmallScreens>
       </div>
-      <div style={{margin: '5px 5px 0 0'}}>
+      <div style={{display: 'flex', alignItems: 'center', marginRight: 8}}>
         <IconButton
+          data-sizer-no-drag="true"
           title="Clear"
           icon={theme.styles.TRASH_ICON}
-          onMouseDown={clearConsole}
+          onClick={clearConsole}
         />
       </div>
     </TabHeaderList>
@@ -75,8 +91,12 @@ const SecondaryTabsWrapper = styled.div`
   background: #fff;
   border-left: 1px solid #ddd;
   z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 
   @media (max-width: 699px) {
+    border-left: none;
     grid-column: 1 / span 1;
     grid-row: 3 / span 1;
     grid-template-columns: repeat(2, minmax(100px, 1fr));
@@ -91,7 +111,7 @@ const SecondaryTabsWrapper = styled.div`
 
 export function SecondaryTabs() {
   const [ref, setRef] = React.useState(null)
-  const _tab = useStore(tab)
+  const _tab = useStore($secondaryTab)
   const mainTab = useStore($mainTab)
 
   return (
@@ -101,11 +121,12 @@ export function SecondaryTabs() {
         cssVar="--console-height"
         container={ref}
         sign={-1}
-        size={28}
-        min="0"
-        max="calc(100vh - 50px - 32px)"
-        middle="calc((100vh - 50px - 32px) / 2)"
-        hover=".8">
+        size="auto"
+        min="38px"
+        max="calc(var(--app-height, 100vh) - 180px)"
+        middle="calc((var(--app-height, 100vh) - 180px) / 2)"
+        hover=".8"
+      >
         <ToolbarView />
       </Sizer>
       <SmallScreens>

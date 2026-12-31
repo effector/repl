@@ -155,12 +155,17 @@ export const Settings = () => (
 const SettingsGroup = styled.div`
   --settings-row-padding: 15px;
 
+  min-width: 0;
+  min-height: 0;
   background-color: #f7f7f7;
   border-left: 1px solid #ddd;
   border-bottom: 1px solid #ddd;
   grid-column: 3 / span 1;
   grid-row: 2 / span 1;
   overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 
   @media (max-width: 699px) {
     grid-column: 1 / span 1;

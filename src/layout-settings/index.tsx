@@ -2,10 +2,20 @@ const cssVars = ['--outline-width', '--right-panel-width', '--console-height']
 
 export const loadLayoutSettings = () => {
   try {
-    const settings = JSON.parse(localStorage.getItem('layout-settings'))
+    const raw = localStorage.getItem('layout-settings')
+    if (!raw) return
+    const settings = JSON.parse(raw)
+    if (!settings || typeof settings !== 'object') return
     Object.keys(settings).forEach(key => {
-      if (cssVars.includes(key)) {
-        document.body.style.setProperty(key, settings[key])
+      const value = settings[key]
+      if (
+        cssVars.includes(key) &&
+        typeof value === 'string' &&
+        value.length > 0 &&
+        value !== 'undefined' &&
+        !value.includes('NaN')
+      ) {
+        document.body.style.setProperty(key, value)
       }
     })
   } catch (e) {

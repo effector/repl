@@ -8,13 +8,14 @@ import 'codemirror/addon/lint/lint'
 import 'codemirror/addon/lint/lint.css'
 import 'codemirror/addon/wrap/hardwrap'
 import 'codemirror/keymap/sublime'
-import {attach, forward, createEffect} from 'effector'
+import {attach, combine, createEffect, forward} from 'effector'
 import {createGate, useGate} from 'effector-react'
 import debounce from 'lodash.debounce'
-import React from 'react'
+import React, {useEffect} from 'react'
 
-import {codeMarkLine, codeSetCursor, codeCursorActivity, changeSources} from '.'
+import {changeSources, codeCursorActivity, codeMarkLine, codeSetCursor} from '.'
 
+import {isDesktopChanges, tab} from '../tabs/domain'
 import {codeMirrorConfig} from './codeMirrorConfig'
 import './mode/jsx'
 import {$mode, $sourceCode} from './state'
@@ -23,11 +24,35 @@ export let codeMirror: CodeMirror.EditorFromTextArea
 
 const CodeMirrorGate = createGate<{}>()
 
+const scheduleCodeMirrorRefresh = () => {
+  requestAnimationFrame(() => {
+    if (!codeMirror) return
+    codeMirror.refresh()
+    if (codeMirror.hasFocus()) {
+      codeMirror.scrollIntoView(codeMirror.getCursor(), 8)
+    }
+  })
+}
+
+combine(tab, isDesktopChanges).updates.watch(([activeTab, isDesktop]) => {
+  if (!codeMirror) return
+  if (!isDesktop && activeTab !== 'editor') {
+    const input = codeMirror.getInputField?.()
+    if (input && typeof input.blur === 'function') {
+      input.blur()
+    }
+    return
+  }
+  scheduleCodeMirrorRefresh()
+})
+
 $mode.updates.watch(mode => {
+  if (!codeMirror) return
   codeMirror.setOption('mode', mode)
 })
 
 $sourceCode.updates.watch(code => {
+  if (!codeMirror) return
   if (codeMirror.getValue() !== code) {
     codeMirror.setValue(code)
   }
@@ -45,6 +70,7 @@ codeMarkLine.use(
 )
 
 const cursorSetterFx = createEffect(({line, column}) => {
+  if (!codeMirror) return
   codeMirror.focus()
   codeMirror.setCursor({line: line - 1, ch: column})
   const cursorCoords = codeMirror.cursorCoords(
@@ -68,6 +94,7 @@ const changeSourcesDebounced = debounce(changeSources, 500)
 const textareaRef = React.createRef<HTMLTextAreaElement>()
 
 CodeMirrorGate.close.watch(() => {
+  if (!codeMirror) return
   codeMirror.toTextArea()
 })
 
@@ -83,6 +110,7 @@ const setupCodeMirrorFx = createEffect(
 
     codeMirror.setOption('mode', mode)
     codeMirror.setValue(code || '')
+    scheduleCodeMirrorRefresh()
   },
 )
 
@@ -96,6 +124,25 @@ forward({
 
 export function CodeMirrorPanel() {
   useGate(CodeMirrorGate)
+
+  useEffect(() => {
+    const handleViewportResize = () => {
+      scheduleCodeMirrorRefresh()
+    }
+    window.addEventListener('resize', handleViewportResize)
+    window.addEventListener('orientationchange', handleViewportResize)
+    const viewport = window.visualViewport
+    if (viewport) {
+      viewport.addEventListener('resize', handleViewportResize)
+    }
+    return () => {
+      window.removeEventListener('resize', handleViewportResize)
+      window.removeEventListener('orientationchange', handleViewportResize)
+      if (viewport) {
+        viewport.removeEventListener('resize', handleViewportResize)
+      }
+    }
+  }, [])
 
   return (
     <div className="editor">
