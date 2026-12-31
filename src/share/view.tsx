@@ -114,7 +114,7 @@ const ShareDescription = styled.div`
     color: var(--link-color);
   }
   max-width: calc(100vw - 100px);
-  @media (min-width: 699px) {
+  @media (min-width: 700px) {
     max-width: calc(100% - 70px);
   }
 `
@@ -125,6 +125,11 @@ const DescriptionInputGroup = styled.div`
 `
 
 const ShareGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background-color: #f7f7f7;
   border-left: 1px solid #ddd;
   border-bottom: 1px solid #ddd;
@@ -132,12 +137,14 @@ const ShareGroup = styled.div`
   grid-row: 2 / span 1;
 
   @media (max-width: 699px) {
+    border-left: none;
     grid-column: 1 / span 1;
     grid-row: 2 / span 2;
   }
 `
 
 const SaveSection = styled(Section)`
+  flex: 0 0 auto;
   background-color: #f0f0f0;
   padding: 4px;
   display: flex;
@@ -148,6 +155,8 @@ const SaveSection = styled(Section)`
 `
 
 const ShareListSection = styled(Section)`
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -155,7 +164,6 @@ const ShareListSection = styled(Section)`
   overscroll-behavior: contain;
   border-top: none;
   border-bottom: none;
-  height: calc(100% - 42px);
 `
 
 const MiniButton = styled.button`
@@ -273,13 +281,17 @@ const ShareList = ({filterMode, description}) => {
           //@ts-ignore
           tmp.contentEditable = true
           tmp.readOnly = false
+          tmp.style.position = 'fixed'
+          tmp.style.top = '0'
+          tmp.style.left = '0'
+          tmp.style.opacity = '0'
+          tmp.style.fontSize = '16px'
           tmp.value = `${location.origin}/${share.slug}`
           document.body.appendChild(tmp)
           tmp.select()
           document.execCommand('copy')
           document.body.removeChild(tmp)
-          //@ts-ignore
-          window.scrollY = 0
+          window.scrollTo(0, 0)
         }
 
         return (
@@ -287,11 +299,13 @@ const ShareList = ({filterMode, description}) => {
             key={share.slug}
             onClick={() => setCurrentShareId(share.slug)}
             data-item-active={currentShareId === share.slug}
-            href={`${location.origin}/${share.slug}`}>
+            href={`${location.origin}/${share.slug}`}
+          >
             <ShareRow>
               <ShareDescription>
                 {typeof share.description === 'undefined' ||
-                share.description === null || share.description === ''
+                share.description === null ||
+                share.description === ''
                   ? `<${share.slug}>`
                   : share.description}
               </ShareDescription>
@@ -306,7 +320,8 @@ const ShareList = ({filterMode, description}) => {
                         slug: share.slug,
                         sharedUrl: `https://share.effector.dev/${share.slug}`,
                       })
-                    }}>
+                    }}
+                  >
                     <ShareIcon width="20px" height="20px" />
                   </MiniButton>
                 ) : (
@@ -347,6 +362,7 @@ const ValidatedInput = styled.input`
     box-shadow: 0 0 4px red;
   }
   height: 32px;
+  font-size: 16px;
   padding: 4px 24px 4px 4px;
   width: 100%;
   &::placeholder {
@@ -371,7 +387,8 @@ export const Share = () => {
           onClick={() => {
             setFilterMode(!filterMode)
             setTimeout(() => descRef?.current?.focus())
-          }}>
+          }}
+        >
           <g>
             <path
               d={
@@ -397,7 +414,8 @@ export const Share = () => {
           <ClearInputIconSvg
             viewBox="0 0 20 20"
             xmlns="http://www.w3.org/2000/svg"
-            onClick={() => onTextChange('')}>
+            onClick={() => onTextChange('')}
+          >
             <path d="M2.93 17.07A10 10 0 1 1 17.07 2.93 10 10 0 0 1 2.93 17.07zm1.41-1.41A8 8 0 1 0 15.66 4.34 8 8 0 0 0 4.34 15.66zm9.9-8.49L11.41 10l2.83 2.83-1.41 1.41L10 11.41l-2.83 2.83-1.41-1.41L8.59 10 5.76 7.17l1.41-1.41L10 8.59l2.83-2.83 1.41 1.41z" />
           </ClearInputIconSvg>
         </DescriptionInputGroup>

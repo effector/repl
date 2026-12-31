@@ -7,7 +7,7 @@ import './styles.css'
 import './main.css'
 import {CodeMirrorPanel} from './editor/view'
 import {Errors} from './evaluator/stackframe/view'
-import {SecondaryTabs} from './components/SecondaryTabs'
+import {$secondaryTab, SecondaryTabs} from './components/SecondaryTabs'
 import {Outline} from './components/Outline'
 import {isDesktopChanges, tab} from './tabs/domain'
 import {DesktopScreens, SmallScreens, TabsView} from './tabs/view'
@@ -15,14 +15,14 @@ import Sizer from './components/Sizer'
 import {GitHubAuth} from './github/GitHubAuthLink'
 import {MenuContent} from './Menu'
 
-const $displayOutline = combine(
+const $displayEditor = combine(
   tab,
   isDesktopChanges,
   (tab, isDesktop) => isDesktop || tab === 'editor',
 )
 
 const CodeView = () => {
-  const displayEditor = useStore($displayOutline)
+  const displayEditor = useStore($displayEditor)
   const [outlineSidebar, setOutlineSidebar] = useState(null)
   const [consolePanel, setConsolePanel] = useState(null)
 
@@ -36,7 +36,10 @@ const CodeView = () => {
       className="sources"
       style={{
         visibility: displayEditor ? 'visible' : 'hidden',
+        pointerEvents: displayEditor ? 'auto' : 'none',
         display: 'flex',
+        minWidth: 0,
+        minHeight: 0,
       }}>
       <DesktopScreens>
         <Sizer
@@ -47,7 +50,9 @@ const CodeView = () => {
         />
       </DesktopScreens>
 
-      <div className="sources" style={{flex: '1 0 auto'}}>
+      <div
+        className="sources"
+        style={{flex: '1 1 auto', minWidth: 0, minHeight: 0}}>
         <CodeMirrorPanel />
       </div>
 
@@ -64,11 +69,14 @@ const CodeView = () => {
 }
 
 export default () => {
-  const displayOutline = useStore($displayOutline)
   const _tab = useStore(tab)
+  const secondaryTab = useStore($secondaryTab)
+  const showMobileOutline = _tab === 'editor' && secondaryTab === 'outline'
   return (
     <>
-      {displayOutline && <Outline />}
+      <DesktopScreens>
+        <Outline />
+      </DesktopScreens>
       <CodeView />
       <TabsView />
       <MenuContent />
@@ -76,7 +84,7 @@ export default () => {
         {_tab !== 'share' && _tab !== 'settings' && (
           <>
             <SecondaryTabs />
-            <Errors />
+            {!showMobileOutline && <Errors />}
           </>
         )}
       </SmallScreens>

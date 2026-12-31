@@ -6,12 +6,20 @@ import {codeSetCursor} from '../editor'
 import {$stats} from '../realm/state'
 
 const OutlineWrapper = styled.div`
+  flex: 1 1 auto;
+  min-height: 0;
   grid-column: 1 / span 1;
   grid-row: 2 / span 1;
   background-color: #fff;
   border-bottom: 1px solid #ddd;
   font-size: 0.8rem;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+
+  @media (max-width: 699px) {
+    font-size: 14px;
+  }
 
   @media (min-width: 700px) {
     grid-column: 1 / span 1;
@@ -36,6 +44,10 @@ const EmptySection = styled.section`
 
 const Item = styled.li`
   cursor: ${(props: any) => (Boolean(props.loc) ? 'pointer' : 'inherit')};
+
+  @media (max-width: 699px) {
+    padding: 4px 0;
+  }
 `
 
 const OutlineSection = ({list, title}) => {

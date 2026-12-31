@@ -1,17 +1,16 @@
-import React from 'react'
 import {useStore, useStoreMap} from 'effector-react'
-import {tab as _tab, tabApi} from './domain'
+import React from 'react'
+
+import {createMediaQuery} from '~/lib/media-query'
+
+import {toggleMenu} from '../Menu'
 import {PrettifyButton, Settings} from '../settings/view'
 import {Share} from '../share/view'
+import {isDesktopChanges, tab as _tab, tabApi} from './domain'
 import {TabHeader, TabHeaderList} from './styled'
-import {createMediaQuery, createMediaMatcher} from '~/lib/media-query'
-import {toggleMenu} from '../Menu'
 
 export const SmallScreens = createMediaQuery('(max-width: 699px)')
 export const DesktopScreens = createMediaQuery('(min-width: 700px)')
-const isCoarsePointer = createMediaMatcher(
-  'only screen and (any-pointer: coarse) and (max-width: 767px)',
-)
 
 const tabs = {
   editor: {
@@ -52,26 +51,32 @@ const TabHeaderTemplate = ({name}) => {
 
 export const TabsView = () => {
   let tab = useStore(_tab)
-  const isCoarse = useStore(isCoarsePointer)
-  if (isCoarse && tab === 'settings') tab = 'editor'
+  const isDesktop = useStore(isDesktopChanges)
+  const isMobile = !isDesktop
+  if (isMobile && tab === 'settings') tab = 'editor'
   return (
     <>
       <TabHeaderList
         className="header-tabs"
         style={{
-          borderLeft: '1px solid #ddd',
+          borderLeft: isMobile ? 'none' : '1px solid #ddd',
           display: 'flex',
           justifyContent: 'space-between',
-        }}>
-        {!isCoarse && <PrettifyButton />}
+        }}
+      >
+        {!isMobile && <PrettifyButton />}
         <SmallScreens>
           <TabHeaderTemplate name="editor" />
         </SmallScreens>
         <TabHeaderTemplate name="dom" />
         <TabHeaderTemplate name="share" />
-        {!isCoarse && <TabHeaderTemplate name="settings" />}
-        {isCoarse && (
-          <TabHeader onClick={toggleMenu} style={{paddingBottom: 0}}>
+        {!isMobile && <TabHeaderTemplate name="settings" />}
+        {isMobile && (
+          <TabHeader
+            onClick={toggleMenu}
+            aria-label="Menu"
+            style={{paddingBottom: 0}}
+          >
             <MenuButton />
           </TabHeader>
         )}
@@ -93,7 +98,8 @@ const MenuButton = () => {
       width="20px"
       height="20px"
       fill="#24292e"
-      aria-hidden="true">
+      aria-hidden="true"
+    >
       <path d="M 0 0 L 1000 0 L 1000 210 L 0 210 Z M 0 395 L 1000 395 L 1000 605 L 0 605 Z M 0 790 L 1000 790 L 1000 1000 L 0 1000 Z" />
     </svg>
   )

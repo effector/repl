@@ -6,6 +6,7 @@
 }
 
 :root {
+  --app-height: 100vh;
   --gutter: 30px;
   --link-color: #007eff;
   --text-color: #333;
@@ -17,6 +18,12 @@
   --primary-color: #e95801;
 }
 
+@supports (height: 100dvh) {
+  :root {
+    --app-height: 100dvh;
+  }
+}
+
 h1,
 h2,
 h3 {
@@ -25,11 +32,18 @@ h3 {
   margin-top: 0;
 }
 
+html,
 body {
   overscroll-behavior: none;
   margin: 0;
   padding: 0;
-  height: 100vh;
+  width: 100%;
+  height: var(--app-height);
+  max-height: var(--app-height);
+  overflow: hidden;
+}
+
+body {
   -webkit-overflow-scrolling: touch;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
@@ -66,24 +80,37 @@ body {
 }
 
 .navPusher {
-  height: 100%;
+  height: var(--app-height);
+  max-height: var(--app-height);
 }
 
 .CodeMirror span {
   font-family: 'Fira Code VF', sans-serif;
 }
 
+.CodeMirror textarea {
+  font-size: 16px;
+}
+
 #try-wrapper {
   display: grid;
+  width: 100%;
+  height: var(--app-height);
+  max-height: var(--app-height);
+  overflow: hidden;
 }
 
 .editor {
   border-left: 1px solid #ddd;
+  min-width: 0;
+  min-height: 0;
 }
 
 .sources {
   display: grid;
   grid-template-rows: 1fr auto;
+  min-width: 0;
+  min-height: 0;
 }
 
 .editor.results {
@@ -93,11 +120,14 @@ body {
   border-left: 1px solid #ddd;
   border-bottom: 1px solid #ddd;
   background-color: #fff;
+  min-width: 0;
+  min-height: 0;
 }
 
 .dom iframe {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .console > :first-child {
@@ -110,6 +140,8 @@ body {
   padding: 1rem;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 .errors.has-errors {
   z-index: 20;
@@ -122,7 +154,9 @@ body {
   opacity: 0.5;
   z-index: -20;
   padding: 0;
+  pointer-events: none;
 }
+
 @media only screen and (min-width: 768px) {
   .navigationWrapper {
     height: 34px;
@@ -130,23 +164,34 @@ body {
     position: relative;
   }
 }
+
 @media (max-width: 767px) {
-  .navPusher {
-    padding-top: 50px;
-  }
   .navigationWrapper {
     display: none;
   }
-  .layout-sizer {
-    /*display: none;*/
+}
+
+@media (max-width: 699px) {
+  :root {
+    --console-min-height: 54px;
+    --console-height: calc(var(--app-height) * 0.32);
   }
-  .navPusher {
-    min-height: calc(100vh - 100px);
+  .fixedHeaderContainer {
+    display: none;
+  }
+  .navPusher.navPusher {
+    min-height: 0;
+    height: var(--app-height);
+    max-height: var(--app-height);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
   }
   #try-wrapper {
-    width: 100vw;
-    overflow-x: hidden;
-    scroll-snap-type: mandatory;
+    width: 100%;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 54px minmax(0, 1fr) minmax(
         var(--console-min-height),
         var(--console-height)
@@ -180,7 +225,16 @@ body {
     overflow: auto;
     padding: 10px;
   }
+  .errors.no-errors {
+    padding: 0;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
+
 @media (min-width: 700px) {
   .layout-sizer {
     display: block;
@@ -219,6 +273,9 @@ body {
     margin-top: var(--console-min-height);
     overflow: auto;
     padding: 10px;
+  }
+  .errors.no-errors {
+    padding: 0;
   }
 }
 
@@ -299,15 +356,6 @@ body {
 
 .headerWrapper.wrapper > header {
   justify-content: space-between;
-}
-
-@media only screen and (any-pointer: coarse) and (max-width: 767px) {
-  .fixedHeaderContainer {
-    display: none;
-  }
-  .navPusher.navPusher {
-    padding-top: 0;
-  }
 }
 
 .fixedHeaderContainer > .headerWrapper.wrapper {

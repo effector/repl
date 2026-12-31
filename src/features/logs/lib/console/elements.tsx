@@ -1,4 +1,5 @@
 import {styled} from 'linaria/react'
+
 import {theme} from './theme'
 
 /**
@@ -16,6 +17,8 @@ const {styles} = theme
  * console-feed
  */
 export const Root = styled.div`
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;

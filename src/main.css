@@ -100,7 +100,7 @@ body {
   -ms-text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
   word-wrap: break-word;
-  min-height: 100vh;
+  min-height: var(--app-height, 100vh);
   text-rendering: optimizeLegibility;
 }
 @media only screen and (min-width: 736px) {

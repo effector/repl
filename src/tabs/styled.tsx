@@ -2,6 +2,10 @@ import {styled} from 'linaria/react'
 
 export const TabHeader = styled.li`
   flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
   text-align: center;
   border-right: 1px solid #ddd;
   cursor: pointer;
@@ -9,6 +13,8 @@ export const TabHeader = styled.li`
   font-weight: bold;
   padding: 7px 15px 5px 15px;
   margin: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   background-color: ${({isActive}) => (isActive ? 'white' : 'inherit')};
   border-bottom: ${({isActive}) =>
     isActive ? '3px solid #e95801' : '3px solid transparent'};
@@ -34,7 +40,7 @@ export const TabHeaderList = styled.ul`
   &::-webkit-scrollbar {
     display: none;
   }
-  @media only screen and (any-pointer: coarse) and (max-width: 767px) {
+  @media (max-width: 699px) {
     & {
       height: 54px;
       min-height: 54px;
